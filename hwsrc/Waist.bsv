@@ -241,4 +241,114 @@ module mkRegCdc#(Clock sClk, Reset sRst, RegTarget#(aw, dw) dst)(RegTarget#(aw, 
   method RegRsp#(dw) rsp      = outX;
 endmodule
 
+
+import DReg::*;
+
+// 5. 零等待 RegIf 转会停顿 RegTarget（带 1 拍应答保持寄存器）。
+module asTarget#(RegIf#(aw, dw) r)(RegTarget#(aw, dw));
+  Reg#(Bool)        ansV <- mkReg(False);
+  Reg#(RegRsp#(dw)) ansX <- mkReg(unpack(0));
+  Wire#(Bool)       inV  <- mkDWire(False);
+  Wire#(RegReq#(aw, dw)) inR <- mkDWire(unpack(0));
+  Wire#(Bool)       gotW <- mkDWire(False);
+  Wire#(RegRsp#(dw)) rspW <- mkDWire(unpack(0));
+
+  rule drive (!ansV && inV);
+    let y <- r.access(inR);
+    gotW <= True;
+    rspW <= y;
+  endrule
+
+  rule upd;
+    if (gotW) begin
+      ansV <= True;
+      ansX <= rspW;
+    end else begin
+      ansV <= False;
+    end
+  endrule
+
+  method Action req(Bool valid, RegReq#(aw, dw) q);
+    inV <= valid;
+    inR <= q;
+  endmethod
+  method Bool        ready    = !ansV;
+  method Bool        rspValid = ansV;
+  method RegRsp#(dw) rsp      = ansX;
+endmodule
+
+// 6. 总线超时保护器：防止慢从机或片外总线挂死拖垮 CPU。
+interface RegTimeoutIfc#(numeric type aw, numeric type dw);
+  interface RegTarget#(aw, dw) tgt;
+  (* always_ready *) method Bool timedOut;
+endinterface
+
+module mkRegTimeout#(Bit#(16) limit, RegTarget#(aw, dw) dst)(RegTimeoutIfc#(aw, dw));
+  Reg#(Bool)            busy <- mkReg(False);
+  Reg#(Bool)            sent <- mkReg(False);
+  Reg#(RegReq#(aw, dw)) held <- mkReg(unpack(0));
+  Reg#(Bit#(16))        cnt  <- mkReg(0);
+  Reg#(Bool)            toV  <- mkReg(False);
+  Reg#(Bool)            toP  <- mkDReg(False);
+
+  Wire#(Bool)            inV  <- mkDWire(False);
+  Wire#(RegReq#(aw, dw)) inR  <- mkDWire(unpack(0));
+  Wire#(Bool)            gotW <- mkDWire(False);
+
+  Bool hitTimeout = busy && !dst.rspValid && (cnt >= limit);
+
+  rule drive;
+    Bool go = busy && !sent && !hitTimeout;
+    dst.req(go, held);
+    if (go && dst.ready) gotW <= True;
+  endrule
+
+  rule upd;
+    if (toV) begin
+      toV <= False;
+    end else if (hitTimeout) begin
+      busy <= False;
+      sent <= False;
+      cnt  <= 0;
+      toV  <= True;
+      toP  <= True;
+    end else if (busy && dst.rspValid) begin
+      busy <= False;
+      sent <= False;
+      cnt  <= 0;
+    end else if (!busy && !toV && inV) begin
+      busy <= True;
+      sent <= False;
+      held <= inR;
+      cnt  <= 0;
+    end else if (busy) begin
+      cnt <= cnt + 1;
+      if (gotW) sent <= True;
+    end
+  endrule
+
+  interface RegTarget tgt;
+    method Action req(Bool valid, RegReq#(aw, dw) r);
+      inV <= valid;
+      inR <= r;
+    endmethod
+    method Bool        ready    = !busy && !toV;
+    method Bool        rspValid = toV || (busy && dst.rspValid);
+    method RegRsp#(dw) rsp      = toV ? RegRsp { rdata: 0, err: True } : dst.rsp;
+  endinterface
+  method Bool timedOut = toP;
+endmodule
+
+// 7. 地址窗口平移器：减去基地址后转发至下游目标。
+module mkRegWindow#(Bit#(aw) base, RegTarget#(aw, dw) dst)(RegTarget#(aw, dw));
+  method Action req(Bool valid, RegReq#(aw, dw) r);
+    let q = r;
+    q.addr = r.addr - base;
+    dst.req(valid, q);
+  endmethod
+  method Bool        ready    = dst.ready;
+  method Bool        rspValid = dst.rspValid;
+  method RegRsp#(dw) rsp      = dst.rsp;
+endmodule
+
 endpackage
