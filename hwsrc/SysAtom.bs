@@ -1,0 +1,22 @@
+package SysAtom where
+
+-- Static combinational dependency signature, causal ordering fences, and reset classification.
+
+struct PortSigma =
+    reqToRdy :: Bool
+    reqToRsp :: Bool
+    rdyToReq :: Bool
+    rspToReq :: Bool
+  deriving (Bits, Eq, FShow)
+
+data OrderFence = FenceNone | FenceWrBeforeIrq | FenceDoorbell
+  deriving (Bits, Eq, FShow)
+
+data ResetKind = RstSync | RstAsync
+  deriving (Bits, Eq, FShow)
+
+sigmaCombinational :: PortSigma
+sigmaCombinational = PortSigma { reqToRdy = True; reqToRsp = True; rdyToReq = False; rspToReq = False }
+
+sigmaRegistered :: PortSigma
+sigmaRegistered = PortSigma { reqToRdy = False; reqToRsp = False; rdyToReq = False; rspToReq = False }

@@ -1,0 +1,17 @@
+package ChanAbi where
+
+-- Sublayer 1A three-tier channel algebra: ZeroWaitChan < ElasticChan < CreditChan.
+
+class ZeroWaitChan c req rsp | c -> req rsp where
+  access :: c -> req -> ActionValue rsp
+
+class ElasticChan c t | c -> t where
+  canEnq :: c -> Bool
+  enq    :: c -> t -> Action
+  canDeq :: c -> Bool
+  first  :: c -> t
+  deq    :: c -> Action
+
+class CreditChan c t vc | c -> t vc where
+  sendFlit :: c -> Bit (TLog vc) -> t -> Action
+  retCred  :: c -> Bit (TLog vc) -> Action

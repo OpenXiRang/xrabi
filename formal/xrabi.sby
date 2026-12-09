@@ -1,0 +1,15 @@
+[options]
+mode bmc
+depth 4
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal mkXrabiFormalTop.v
+read -formal -sv xrabi_props.sv
+prep -top xrabi_props
+
+[files]
+build/mkXrabiFormalTop.v
+xrabi_props.sv
