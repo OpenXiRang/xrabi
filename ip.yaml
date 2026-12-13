@@ -2,13 +2,15 @@ name: xrabi
 version: 0.1.0
 spec: '2.0'
 kind: library
+layer: L1
 lang:
 - bh
 - bsv
 identity:
   slug: xrabi-openxirang-bsv
   display_name: OpenXiRang L1 Frozen Hardware Contract Waist
-  summary: Three-sublayer frozen contracts covering 1A channel algebra, 1B eight-plane lattice and TechABI sockets, and 1C role sockets and RVFI.
+  summary: Three-sublayer frozen contracts covering 1A channel algebra, 1B eight-plane
+    lattice and TechABI sockets, and 1C role sockets and RVFI.
   category: infrastructure
   maturity: formal
 params:

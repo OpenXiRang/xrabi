@@ -2,6 +2,9 @@ package ChanAbi where
 
 -- Sublayer 1A three-tier channel algebra: ZeroWaitChan < ElasticChan < CreditChan.
 
+import FIFOF
+import RegIf
+
 class ZeroWaitChan c req rsp | c -> req rsp where
   access :: c -> req -> ActionValue rsp
 
@@ -15,3 +18,13 @@ class ElasticChan c t | c -> t where
 class CreditChan c t vc | c -> t vc where
   sendFlit :: c -> Bit (TLog vc) -> t -> Action
   retCred  :: c -> Bit (TLog vc) -> Action
+
+instance ZeroWaitChan (RegIf aw dw) (RegReq aw dw) (RegRsp dw) where
+  access r req = r.access req
+
+instance ElasticChan (FIFOF t) t where
+  canEnq f = f.notFull
+  enq f x  = f.enq x
+  canDeq f = f.notEmpty
+  first f  = f.first
+  deq f    = f.deq
