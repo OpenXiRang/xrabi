@@ -18,6 +18,7 @@
 
 - **1A (`ChanAbi`, `SysAtom`)**: `ZeroWaitChan`, `ElasticChan`, `CreditChan`, `PortSigma`, `OrderFence`, `ResetKind`.
 - **1B (`Stream`, `RegIf`, `MemIf`, `CohIf`, `D2DIf`, `EventIf`, `SysIf`, `Pad`, `Bus`, `TechAbi`)**: eight orthogonal protocol planes and six physical target sockets.
+- **1B-SerDes (`SerdesAbi`, RC/RFC)**: `SerdesSpeedTier`, `SerdesCoding`, `PrbsMode`, `LoopbackMode`, `PmaLaneIfc`, `PcsPipeIfc`, `LineCodec` (provisional until next full-architecture freeze).
 - **1C (`SocketAbi`, `Rvfi`, `RvfiPins`)**: tiered `CoreSocketM`/`A`/`S`, `AccelSocket`, `DeviceSocket`, `SubsysSocket`, `DieSocket`, and RVFI trace records.
 
 <hr>
