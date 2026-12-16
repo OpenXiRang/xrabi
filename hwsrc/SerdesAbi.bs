@@ -1,0 +1,44 @@
+package SerdesAbi(
+  SerdesSpeedTier(..),
+  SerdesCoding(..),
+  PrbsMode(..),
+  LoopbackMode(..),
+  PmaLaneIfc(..),
+  PcsPipeIfc(..),
+  LineCodec(..)
+) where
+
+data SerdesSpeedTier = TierLowSpeed | TierMidSpeed | TierHighSpeed
+  deriving (Bits, Eq, FShow)
+
+data SerdesCoding = CodeRaw | Code8b10b | Code64b66b | Code128b130b | CodeCustom
+  deriving (Bits, Eq, FShow)
+
+data PrbsMode = Prbs7 | Prbs15 | Prbs23 | Prbs31
+  deriving (Bits, Eq, FShow)
+
+data LoopbackMode = LbNone | LbNearEndPcs | LbNearEndPma | LbFarEndPma
+  deriving (Bits, Eq, FShow)
+
+interface PmaLaneIfc w =
+  tx_data     :: Bit w {-# always_ready #-}
+  tx_elecidle :: Bool  {-# always_ready #-}
+  rx_data     :: Bit w -> Action {-# always_ready, always_enabled #-}
+  rx_valid    :: Bool -> Action {-# always_ready, always_enabled #-}
+  rx_cdr_lock :: Bool  {-# always_ready #-}
+  rx_polarity :: Bool -> Action {-# always_ready, always_enabled #-}
+  eq_ctrl     :: Bit 4 -> Action {-# always_ready, always_enabled #-}
+  loopback    :: LoopbackMode -> Action {-# always_ready, always_enabled #-}
+
+interface PcsPipeIfc w =
+  tx_data    :: Bit w -> Action {-# always_ready, always_enabled #-}
+  tx_ctrl    :: Bit 4 -> Action {-# always_ready, always_enabled #-}
+  rx_data    :: Bit w {-# always_ready #-}
+  rx_ctrl    :: Bit 4 {-# always_ready #-}
+  rx_status  :: Bit 3 {-# always_ready #-}
+  comma_lock :: Bool  {-# always_ready #-}
+  link_up    :: Bool  {-# always_ready #-}
+
+class LineCodec c dw sw where
+  lineEncode :: c -> Bool -> Bit dw -> Bit 1 -> (Bit sw, Bit 1)
+  lineDecode :: c -> Bit sw -> Bit 1 -> (Bit dw, Bool, Bool, Bit 1)
