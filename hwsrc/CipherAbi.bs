@@ -1,0 +1,10 @@
+package CipherAbi(
+  CipherKeystreamIfc(..)
+) where
+
+-- Pluggable keystream engine socket so storage/XIP controllers stay free of L4->L4 crypto deps.
+interface CipherKeystreamIfc kw bw =
+  loadKey   :: Bit kw -> Action {-# always_ready, always_enabled #-}
+  zeroize   :: Bool -> Action {-# always_ready, always_enabled #-}
+  nextBlock :: Bit bw -> Bit bw {-# always_ready #-}
+  keyReady  :: Bool {-# always_ready #-}

@@ -55,4 +55,17 @@ interface DieSocket#(numeric type fw);
   interface D2DRx#(fw) rx;
 endinterface
 
+// RISC-V Debug v1.0 DMI bus decoupling JTAG DTM from multi-hart Debug Module.
+typedef enum { DmiOpNop = 0, DmiOpRead = 1, DmiOpWrite = 2 } DmiOp deriving (Bits, Eq, FShow);
+typedef enum { DmiRespOk = 0, DmiRespFail = 2, DmiRespBusy = 3 } DmiResp deriving (Bits, Eq, FShow);
+
+interface DmiIfc#(numeric type aw);
+  (* always_ready, always_enabled *)
+  method Action req(Bool valid, Bit#(aw) addr, Bit#(32) data, DmiOp op);
+  (* always_ready *) method Bool     ready;
+  (* always_ready *) method Bool     rspValid;
+  (* always_ready *) method Bit#(32) rdata;
+  (* always_ready *) method DmiResp  resp;
+endinterface
+
 endpackage

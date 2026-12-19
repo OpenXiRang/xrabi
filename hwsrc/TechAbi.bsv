@@ -45,4 +45,34 @@ interface TechPhyIfc;
   (* always_ready *) method Bool linkUp;
 endinterface
 
+interface TechPhyGroupIfc#(numeric type lanes, numeric type sw);
+  (* always_ready, always_enabled *)
+  method Action laneCtrl(Bool txEn, Bool rxEn, Bit#(3) rate, Bit#(2) pd);
+  (* always_ready, always_enabled *)
+  method Action txSym(Bit#(TMul#(lanes, sw)) sym);
+  (* always_ready *) method Bit#(TMul#(lanes, sw)) rxSym;
+  (* always_ready *) method Bit#(lanes)            cdrLock;
+  (* always_ready *) method Bool                   pllLock;
+endinterface
+
+interface TechDelayLineIfc#(numeric type taps);
+  (* always_ready, always_enabled *)
+  method Action tuneFine(Bit#(TLog#(taps)) code);
+  (* always_ready *) method Bit#(taps) sampleThermometer;
+endinterface
+
+interface TechRingOscIfc#(numeric type stages);
+  (* always_ready, always_enabled *)
+  method Action enable(Bool en, Bit#(4) trim);
+  (* always_ready *) method Bit#(1)  rawOscBit;
+  (* always_ready *) method Bit#(16) edgeCountSnapshot;
+endinterface
+
+interface TechPowerStageIfc#(numeric type phases);
+  (* always_ready, always_enabled *)
+  method Action driveThermometer(Bit#(phases) activeMask);
+  (* always_ready *) method Bool voutLowComp;
+  (* always_ready *) method Bool overCurrentFault;
+endinterface
+
 endpackage
