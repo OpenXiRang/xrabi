@@ -3,6 +3,28 @@ package CohIf;
 typedef enum { PermNone = 0, PermBranch = 1, PermTrunk = 2, PermTip = 3 } CohPerm
   deriving (Bits, Eq, FShow);
 
+typedef enum {
+  CmoNone        = 0,
+  CmoClean       = 1,
+  CmoInval       = 2,
+  CmoFlush       = 3,
+  CmoIcacheInval = 4
+} CohCmoOp deriving (Bits, Eq, FShow);
+
+typedef enum {
+  AmoNone = 0,
+  AmoSwap = 1,
+  AmoAdd  = 2,
+  AmoXor  = 3,
+  AmoAnd  = 4,
+  AmoOr   = 5,
+  AmoMin  = 6,
+  AmoMax  = 7,
+  AmoCas  = 8,
+  AmoLr   = 9,
+  AmoSc   = 10
+} CohAmoOp deriving (Bits, Eq, FShow);
+
 typedef struct {
   Bit#(aw) addr;
   CohPerm  fromPerm;
@@ -10,6 +32,14 @@ typedef struct {
   Bit#(iw) srcId;
   Bool     dirty;
 } CohAcquire#(numeric type aw, numeric type iw) deriving (Bits, Eq, FShow);
+
+typedef struct {
+  CohAcquire#(aw, iw) base;
+  CohCmoOp            cmo;
+  CohAmoOp            amo;
+  Bit#(4)             qosId;
+  Bool                acqRel;
+} CohQosReq#(numeric type aw, numeric type iw) deriving (Bits, Eq, FShow);
 
 typedef struct {
   Bit#(aw) addr;
