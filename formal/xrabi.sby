@@ -1,9 +1,8 @@
 [options]
-mode bmc
-depth 4
+mode prove
 
 [engines]
-smtbmc z3
+abc pdr
 
 [script]
 read -formal mkXrabiFormalTop.v
