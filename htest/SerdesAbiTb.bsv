@@ -21,6 +21,15 @@ instance LineCodec#(RawIdCodec, Bit#(0), 8, 8);
   endfunction
 endinstance
 
+module mkLeafAbiCheck#(TechPiIfc#(4, 6) pi, TechFrontEndIfc#(4, 8, 16) fe, TechDiffIoIfc#(4) dio)(Empty);
+  rule driveLeaf;
+    pi.setPhaseCode(0, True);
+    fe.driveTxSst(0, False);
+    fe.setVrefOffset(0);
+    dio.ioCtrl(True, True, True);
+  endrule
+endmodule
+
 (* synthesize *)
 module mkSerdesAbiTb(Empty);
   Reg#(Bit#(4)) step <- mkReg(0);
@@ -41,6 +50,16 @@ module mkSerdesAbiTb(Empty);
       DmiOp op = DmiOpRead;
       DmiResp rsp = DmiRespOk;
       if (!cp.act_n || rail._net != 1'b1 || da.p._ana != 1'b0 || op != DmiOpRead || rsp != DmiRespOk) $finish(1);
+
+      ModulationMode modm = ModPam4;
+      CdrMode cdrm = CdrMuellerMuller;
+      FecMode fecm = FecRs544;
+      LinkTrainCmd ltc = LinkTrainCmd { tapSel: 2'd1, op: LtInc, preset: 4'd3, rxReady: True };
+      LinkTrainSts lts = LinkTrainSts { ack: LtUpdated, tapSel: 2'd1, trained: True, rxReady: True };
+      if (modm != ModPam4 || cdrm != CdrMuellerMuller || fecm != FecRs544) $finish(1);
+      if (ltc.op != LtInc || !lts.trained || lts.ack != LtUpdated) $finish(1);
+      if (pack(ltc) != pack(LinkTrainCmd { tapSel: 2'd1, op: LtInc, preset: 4'd3, rxReady: True })) $finish(1);
+
       step <= 1;
     end else begin
       $display("PASS SerdesAbiTb");

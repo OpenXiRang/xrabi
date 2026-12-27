@@ -55,6 +55,26 @@ interface TechPhyGroupIfc#(numeric type lanes, numeric type sw);
   (* always_ready *) method Bool                   pllLock;
 endinterface
 
+interface TechPiIfc#(numeric type lanes, numeric type pi_bits);
+  (* always_ready, always_enabled *)
+  method Action setPhaseCode(Bit#(TMul#(lanes, pi_bits)) code, Bool en);
+  (* always_ready *) method Bool piLocked;
+endinterface
+
+interface TechFrontEndIfc#(numeric type lanes, numeric type adc_bits, numeric type sst_segs);
+  (* always_ready, always_enabled *)
+  method Action driveTxSst(Bit#(TMul#(lanes, sst_segs)) segTherm, Bool elecIdle);
+  (* always_ready, always_enabled *)
+  method Action setVrefOffset(Bit#(TMul#(lanes, 6)) signedOffset);
+  (* always_ready *) method Bit#(TMul#(lanes, adc_bits)) rxSample;
+endinterface
+
+interface TechDiffIoIfc#(numeric type lanes);
+  (* always_ready, always_enabled *)
+  method Action ioCtrl(Bool txDiffEn, Bool term50En, Bool cmEn);
+  (* always_ready *) method Bit#(lanes) losDetect;
+endinterface
+
 interface TechDelayLineIfc#(numeric type taps);
   (* always_ready, always_enabled *)
   method Action tuneFine(Bit#(TLog#(taps)) code);

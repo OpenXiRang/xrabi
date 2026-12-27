@@ -5,6 +5,13 @@ package SerdesAbi(
   PowerDownMode(..),
   PrbsMode(..),
   LoopbackMode(..),
+  ModulationMode(..),
+  CdrMode(..),
+  FecMode(..),
+  LinkTrainOp(..),
+  LinkTrainAck(..),
+  LinkTrainCmd(..),
+  LinkTrainSts(..),
   CodecStepOut(..),
   CodecDecOut(..),
   PmaLaneIfc(..),
@@ -14,6 +21,7 @@ package SerdesAbi(
   MiiPcsIfc(..),
   DPhyPpiIfc(..),
   RdiPhyIfc(..),
+  SourceSyncDdrIfc(..),
   LineCodec(..)
 ) where
 
@@ -36,6 +44,35 @@ data PrbsMode = Prbs7 | Prbs15 | Prbs23 | Prbs31
 
 data LoopbackMode = LbNone | LbNearEndPcs | LbNearEndPma | LbFarEndPma
   deriving (Bits, Eq, FShow)
+
+data ModulationMode = ModNrz | ModPam4
+  deriving (Bits, Eq, FShow)
+
+data CdrMode = CdrAlexander | CdrMuellerMuller | CdrOversample
+  deriving (Bits, Eq, FShow)
+
+data FecMode = FecNone | FecFireCode | FecRs528 | FecRs544
+  deriving (Bits, Eq, FShow)
+
+data LinkTrainOp = LtHold | LtInc | LtDec | LtPreset
+  deriving (Bits, Eq, FShow)
+
+data LinkTrainAck = LtNotUpdated | LtUpdated | LtAtMax | LtAtMin
+  deriving (Bits, Eq, FShow)
+
+struct LinkTrainCmd =
+  tapSel  :: Bit 2
+  op      :: LinkTrainOp
+  preset  :: Bit 4
+  rxReady :: Bool
+ deriving (Bits, Eq, FShow)
+
+struct LinkTrainSts =
+  ack     :: LinkTrainAck
+  tapSel  :: Bit 2
+  trained :: Bool
+  rxReady :: Bool
+ deriving (Bits, Eq, FShow)
 
 struct CodecStepOut st sw =
   sym  :: Bit sw
@@ -126,6 +163,16 @@ interface RdiPhyIfc lanes w =
   state_req    :: Bit 3 -> Action {-# always_ready, always_enabled #-}
   state_sts    :: Bit 3 {-# always_ready #-}
   lane_degrade :: Bit lanes {-# always_ready #-}
+
+-- All-digital source-synchronous DDR multi-channel chip-to-chip link interface.
+interface SourceSyncDdrIfc lanes dw =
+  tx_flit    :: Bit dw -> Action {-# always_ready, always_enabled #-}
+  tx_valid   :: Bool -> Action {-# always_ready, always_enabled #-}
+  tx_ready   :: Bool {-# always_ready #-}
+  rx_flit    :: Bit dw {-# always_ready #-}
+  rx_valid   :: Bool {-# always_ready #-}
+  credit_ret :: Bool -> Action {-# always_ready, always_enabled #-}
+  lane_mask  :: Bit lanes -> Action {-# always_ready, always_enabled #-}
 
 -- Stateful algebraic line-coding strategy: st carries exact running state (0..58 bits).
 class LineCodec c st dw sw | c -> st dw sw where
