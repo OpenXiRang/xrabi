@@ -17,7 +17,7 @@
 ### Contract Planes (B1–B11)
 
 - **1A Channel & Scheduling Algebra (`ChanAbi`, `SysAtom`)**: `ZeroWaitChan`, `ElasticChan`, `CreditChan`, `PortSigma`, `OrderFence`, `ResetKind`.
-- **1B Protocol & Target Planes (`Stream`, `RegIf`, `MemIf`, `CohIf`, `D2DIf`, `EventIf`, `SysIf`, `Pad`, `Bus`, `CipherAbi`, `TechAbi`, `AnalogAbi`)**: orthogonal protocol waists, `CipherKeystreamIfc`, six physical target sockets, phantom-typed `PowerRail`/`AnalogNet` rails, and synthesizable AMS leaf interfaces (`TechDelayLineIfc`, `TechRingOscIfc`, `TechPowerStageIfc`).
+- **1B Protocol & Target Planes (`Stream`, `RegIf`, `MemIf`, `CohIf`, `D2DIf`, `EventIf`, `SysIf`, `Pad`, `Bus`, `CipherAbi`, `TechAbi`, `AnalogAbi`)**: orthogonal protocol waists, `CipherKeystreamIfc`, six physical target sockets, phantom-typed `PowerRail`/`AnalogNet` rails, synthesizable AMS leaf interfaces (`TechDelayLineIfc`, `TechRingOscIfc`, `TechPowerStageIfc`), five mixed-signal sockets (`TechBgrIfc`, `TechPorIfc`, `TechCompIfc`, `TechSarFrontendIfc`, `TechDacFrontendIfc`), and RF front-end contracts (`RfAbi`: `RfPort`, `DiffRfPort`, `IqSample`, `IqStreamIfc`, `TechLnaIfc`, `TechMixerIfc`, `TechVcoPllIfc`, `TechPaIfc`).
 - **1B Physical Links (`B11 PhyLinkABI`: `SerdesAbi`, `DfiAbi`)**: frozen stateful `LineCodec c st dw sw | c -> st dw sw`, serial upper-waist profiles (`PipeGroupIfc`, `MiiPcsIfc`, `DPhyPpiIfc`, `RdiPhyIfc`), `TechPhyIfc#(lanes, sw)`, and parallel DDR `DfiIfc` (DFI 4.0/5.0).
 - **1C Role Sockets & Debug (`SocketAbi`, `Rvfi`, `RvfiPins`)**: tiered `CoreSocketM`/`A`/`S`, `AccelSocket`, `DeviceSocket`, `SubsysSocket`, `DieSocket`, `DmiIfc` DTM/DM split, and RVFI trace records.
 
