@@ -95,4 +95,37 @@ interface TechPowerStageIfc#(numeric type phases);
   (* always_ready *) method Bool overCurrentFault;
 endinterface
 
+
+interface TechBgrIfc;
+  (* always_ready, always_enabled *)
+  method Action enable(Bool en, Bit#(4) trimCode);
+  (* always_ready *) method Bool     bgrReady;
+  (* always_ready *) method Bit#(12) vrefMv;
+endinterface
+
+interface TechPorIfc;
+  (* always_ready, always_enabled *)
+  method Action porThreshold(Bit#(2) lvl);
+  (* always_ready *) method Bool porResetN;
+  (* always_ready *) method Bool brownoutWarn;
+endinterface
+
+interface TechCompIfc;
+  (* always_ready, always_enabled *)
+  method Action configure(Bool en, Bit#(6) refTap, Bool hystEn, Bool polInv);
+  (* always_ready *) method Bool compOut;
+endinterface
+
+interface TechSarFrontendIfc#(numeric type bits);
+  (* always_ready, always_enabled *)
+  method Action driveDac(Bool sampleHold, Bit#(bits) dacCode, Bit#(4) chSel);
+  (* always_ready *) method Bool compDecision;
+endinterface
+
+interface TechDacFrontendIfc#(numeric type bits);
+  (* always_ready, always_enabled *)
+  method Action driveCode(Bool en, Bit#(bits) code);
+  (* always_ready *) method Bool dacReady;
+endinterface
+
 endpackage
